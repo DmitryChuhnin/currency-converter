@@ -3,7 +3,6 @@ import vue from '@vitejs/plugin-vue'
 import {VitePWA} from 'vite-plugin-pwa'
 import path from 'path'
 
-// The app is served from /converter/. Manifest paths below repeat this prefix by hand.
 const BASE = '/converter/'
 
 export default defineConfig({
