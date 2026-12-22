@@ -13,7 +13,6 @@ export default defineConfig({
         VitePWA({
             registerType: 'autoUpdate',
             injectRegister: 'script',
-            includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
             manifest: {
                 name: 'Currency Converter',
                 short_name: 'Converter',

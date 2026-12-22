@@ -18,7 +18,7 @@ export class RatesFormatError extends Error {
     }
 }
 
-function isValidRate(value: unknown): value is number {
+function isPositiveNumber(value: unknown): value is number {
     return typeof value === 'number' && Number.isFinite(value) && value > 0
 }
 
@@ -41,7 +41,7 @@ export function parseRatesPayload(payload: unknown, fetchedAt: number): RatesSna
 
     const valid: Record<string, number> = {USD: 1}
     for (const [code, value] of Object.entries(rates)) {
-        if (CURRENCY_CODE.test(code) && isValidRate(value)) valid[code] = value
+        if (CURRENCY_CODE.test(code) && isPositiveNumber(value)) valid[code] = value
     }
     if (Object.keys(valid).length < 2) throw new RatesFormatError('No usable rates')
 
@@ -49,15 +49,12 @@ export function parseRatesPayload(payload: unknown, fetchedAt: number): RatesSna
     return {rates: valid, providerTime, fetchedAt}
 }
 
-const isValidTime = (value: unknown): value is number =>
-    typeof value === 'number' && Number.isFinite(value) && value > 0
-
 /** Guards what comes back from storage: same rules as the API, plus our own fields. */
 export function reviveSnapshot(value: unknown): RatesSnapshot | null {
     if (typeof value !== 'object' || value === null) return null
     const {rates, providerTime, fetchedAt} = value as Record<string, unknown>
-    if (!isValidTime(fetchedAt)) return null
-    if (providerTime !== null && !isValidTime(providerTime)) return null
+    if (!isPositiveNumber(fetchedAt)) return null
+    if (providerTime !== null && !isPositiveNumber(providerTime)) return null
     try {
         const parsed = parseRatesPayload({base: 'USD', rates}, fetchedAt)
         return {...parsed, providerTime}
@@ -71,7 +68,7 @@ export function convert(amount: number, from: string, to: string, rates: Rates |
     if (!rates) return null
     const fromRate = rates[from]
     const toRate = rates[to]
-    if (!isValidRate(fromRate) || !isValidRate(toRate)) return null
+    if (!isPositiveNumber(fromRate) || !isPositiveNumber(toRate)) return null
     if (from === to) return amount
     return (amount / fromRate) * toRate
 }
