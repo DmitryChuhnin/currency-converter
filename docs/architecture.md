@@ -114,3 +114,8 @@ PNG пересобираются из SVG командой `npm run icons`.
 (`tests/e2e`) на production-сборке в Chromium desktop, WebKit iPhone и Chromium Android.
 E2E подменяют API через `page.route`, проверяют ошибки (500, обрыв, таймаут, битый JSON,
 курс строкой, пропавшая валюта), офлайн, перезагрузку офлайн с service worker.
+
+Unit-тесты идут с флагом Node `--no-experimental-webstorage` (`vitest.config.ts`). У Node 26 есть
+свой глобальный `localStorage`: без `--localstorage-file` он равен `undefined` и закрывает
+`localStorage` из jsdom. Без флага падают 48 тестов из 215 (замер 2026-12-22, Node 26.13.1).
+Node 24 флаг тоже принимает.
