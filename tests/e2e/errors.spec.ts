@@ -26,6 +26,23 @@ test.describe('no cached rates', () => {
         expect((await values(page)).RUB).toBe('8 000.00')
     })
 
+    test('the error text can be selected for copying, nothing else on the page can', async ({page, api}) => {
+        api.respond(json({error: 'boom'}, 500))
+        await page.goto('./')
+        const message = 'The rates server returned an error. (HTTP 500)'
+        const text = page.getByRole('alert').locator('.notice__text')
+        await expect(text).toHaveText(message)
+        const selection = () => page.evaluate(() => getSelection()?.toString().trim())
+
+        await text.click({clickCount: 3})
+        expect(await selection()).toBe(message)
+
+        await page.evaluate(() => getSelection()?.removeAllRanges())
+        expect(await selection()).toBe('')
+        await page.keyboard.press('ControlOrMeta+a')
+        expect(await selection()).toBe(message)
+    })
+
     test('a dropped connection reads as a network problem', async ({page, api}) => {
         api.respond((route) => route.abort('internetdisconnected'))
         await page.goto('./')

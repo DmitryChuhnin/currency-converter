@@ -163,3 +163,11 @@ Unit-тесты идут с флагом Node `--no-experimental-webstorage` (`v
 свой глобальный `localStorage`: без `--localstorage-file` он равен `undefined` и закрывает
 `localStorage` из jsdom. Без флага падают 48 тестов из 215 (замер 2026-12-22, Node 26.13.1).
 Node 24 флаг тоже принимает.
+
+`bfcache.spec.ts` снимает фокус с поля перед уходом со страницы. Замер 2026-12-22 в CI (Linux,
+Chromium 161 из Playwright 1.66.1): страницу с фокусом в поле ввода Chromium выселяет из
+back/forward cache с причиной `IgnoreEventAndEvict`, в 16 пробах из 28. Без фокуса страница
+вернулась из кеша в 8 пробах из 8. На macOS с тем же Chromium она возвращается и с фокусом, на
+Chromium 153 из Playwright 1.63.0 тест прошёл CI без этой меры. Причину Chromium относит к типу
+`Circumstantial`: страница на неё не влияет. В настоящем Chrome не проверено. Когда страница не
+вернулась из кеша, тест печатает причины, которые Chromium отдаёт по DevTools protocol.

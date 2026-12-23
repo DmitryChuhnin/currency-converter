@@ -27,6 +27,13 @@ test('a page waiting to reload for a new build lets the user leave for another a
     await newWorkerTakesOver(page)
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)))
 
+    const devtools = await context.newCDPSession(page)
+    await devtools.send('Page.enable')
+    const notRestored: string[] = []
+    devtools.on('Page.backForwardCacheNotUsed', ({notRestoredExplanations}) =>
+        notRestored.push(...notRestoredExplanations.map(({type, reason}) => `${type}: ${reason}`)))
+
+    await usd.blur()
     await page.goto(elsewhere)
     // A reload from the page left behind would take the tab back and destroy this context.
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 1000)))
@@ -34,7 +41,9 @@ test('a page waiting to reload for a new build lets the user leave for another a
 
     // Restored from the cache with the amount; the reload is still due on the next hide.
     await page.goBack({waitUntil: 'commit'})
-    await expect(usd).toHaveValue('1 500')
+    await expect
+        .poll(async () => (notRestored.length ? notRestored : usd.inputValue()), {message: 'the amount of a page restored from the back/forward cache'})
+        .toBe('1 500')
     await expect(page.locator('body[data-old-bundle]')).toHaveCount(1)
     const reloaded = page.waitForEvent('load')
     await setVisibility(page, 'hidden')

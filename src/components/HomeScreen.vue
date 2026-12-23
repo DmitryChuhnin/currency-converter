@@ -17,7 +17,7 @@
     </header>
 
     <div v-if="failure" class="notice" role="alert">
-      <span>{{ failure }}</span>
+      <span class="notice__text">{{ failure }}</span>
       <button class="notice__action" type="button" :disabled="ratesStore.loading" @click="ratesStore.refresh()">
         {{ ratesStore.loading ? 'Retrying…' : 'Retry' }}
       </button>
@@ -136,6 +136,12 @@ const failure = computed(() => {
   font-size: 12px;
   line-height: 1.4;
   color: var(--c-danger-text);
+}
+
+.notice__text {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 .notice__action {
