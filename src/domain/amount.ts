@@ -1,5 +1,5 @@
 export const MAX_AMOUNT = 1e12
-export const MAX_DECIMALS = 2
+const MAX_DECIMALS = 2
 
 const GROUPING_CHARS = /[\s'’_]/g
 
@@ -93,9 +93,8 @@ export function groupDigits(canonical: string): string {
     return int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + rest
 }
 
-/** Parses canonical input. Empty or a lone "0." still counts as a number where it can. */
 export function parseCanonical(canonical: string): number | null {
-    if (canonical === '' || canonical === '.') return null
+    if (canonical === '') return null
     const n = Number(canonical)
     return Number.isFinite(n) ? n : null
 }

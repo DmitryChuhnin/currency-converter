@@ -16,8 +16,8 @@
       </button>
     </header>
 
-    <div v-if="failure" class="notice notice--error" role="alert">
-      <span>{{ failure }}</span>
+    <div v-if="failure" class="notice" role="alert">
+      <span class="notice__text">{{ failure }}</span>
       <button class="notice__action" type="button" :disabled="ratesStore.loading" @click="ratesStore.refresh()">
         {{ ratesStore.loading ? 'Retrying…' : 'Retry' }}
       </button>
@@ -126,21 +126,22 @@ const failure = computed(() => {
 }
 
 .notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0 20px 12px;
   padding: 9px 12px;
   border-radius: 10px;
-  background: var(--c-subtle-bg);
+  background: var(--c-danger-bg);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--c-text-faint);
+  color: var(--c-danger-text);
+}
 
-  &--error {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--c-danger-bg);
-    color: var(--c-danger-text);
-  }
+.notice__text {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 .notice__action {

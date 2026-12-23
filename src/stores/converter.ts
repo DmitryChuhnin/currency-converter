@@ -8,8 +8,8 @@ import {readJson, STORAGE_KEYS, writeJson} from '@/services/storage'
 import {useRatesStore} from './rates'
 
 export const MAX_SELECTED = 50
-export const EXAMPLE_AMOUNT = 1
-export const EXAMPLE_CODE = 'USD'
+const EXAMPLE_AMOUNT = 1
+const EXAMPLE_CODE = 'USD'
 
 export interface Row {
     info: CurrencyInfo
@@ -36,7 +36,7 @@ export const useConverterStore = defineStore('converter', () => {
     /** The field the user last typed in, holds canonical input ("1234.5"). */
     const source = ref<{code: string; input: string} | null>(null)
 
-    watch(selection, (codes) => writeJson(STORAGE_KEYS.selection, codes), {deep: true})
+    watch(selection, (codes) => writeJson(STORAGE_KEYS.selection, codes))
 
     const sourceAmount = computed(() => (source.value ? parseCanonical(source.value.input) : null))
     const isEmpty = computed(() => sourceAmount.value === null)

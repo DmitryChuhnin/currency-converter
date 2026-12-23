@@ -133,7 +133,7 @@ function rank(code: string): number {
 
 const {dragging, start, shift} = useReorder(list, (from, to) => {
   converter.move(from, to)
-  announce(from, to)
+  announce(to)
 })
 
 function shiftStyle(index: number) {
@@ -141,9 +141,9 @@ function shiftStyle(index: number) {
   return y ? {transform: `translateY(${y}px)`} : undefined
 }
 
-function announce(from: number, to: number) {
+function announce(to: number) {
   const info = selected.value[to]
-  if (info && from !== to) announcement.value = `${info.name} moved to position ${to + 1} of ${selected.value.length}`
+  if (info) announcement.value = `${info.name} moved to position ${to + 1} of ${selected.value.length}`
 }
 
 // A drag holds indices from its start; changing the list under it moves the wrong row.
@@ -155,7 +155,7 @@ async function moveBy(index: number, delta: number) {
   if (to < 0 || to >= converter.selection.length) return
   const code = converter.selection[index]
   converter.move(index, to)
-  announce(index, to)
+  announce(to)
   await nextTick()
   list.value?.querySelector<HTMLElement>(`[data-code="${code}"] .edit-row__handle`)?.focus()
 }
